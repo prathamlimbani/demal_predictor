@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Skin Disease Detector</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; text-align:center; padding:40px; }
+    .card { background:#fff; display:inline-block; padding:24px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08); max-width:520px; }
+    input[type=file] { margin: 10px 0; }
+    button { padding:10px 18px; background:#007BFF; color:#fff; border:none; border-radius:8px; cursor:pointer; }
+    img.upload { max-width:300px; margin-top:16px; border-radius:8px; }
+    .error { color: #B00020; }
+    video { border-radius: 8px; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🩺 Skin Disease Detector</h2>
+    <p>Upload an image of the skin or take a photo using your camera.</p>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <!-- Upload file form -->
+    <form action="/predict" method="post" enctype="multipart/form-data">
+      <input type="file" name="file" accept="image/*"><br><br>
+
+      <!-- Take photo form -->
+      <h3>Or take a photo:</h3>
+      <video id="camera" width="300" height="225" autoplay></video><br>
+      <button type="button" id="snap">Capture Photo</button>
+      <canvas id="canvas" width="128" height="128" style="display:none;"></canvas>
+      <input type="hidden" name="captured_image" id="captured_image"><br><br>
+
+      <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction %}
+      <h3>Prediction: {{ prediction }}</h3>
+      <p>Confidence: {{ confidence }}%</p>
+      <img src="{{ image_path }}" class="upload" alt="uploaded image">
+    {% endif %}
+  </div>
+
+  <script>
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('canvas');
+    const snapBtn = document.getElementById('snap');
+    const capturedInput = document.getElementById('captured_image');
+
+    // Access webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => console.error("Error accessing camera: " + err));
+
+    // Capture photo
+    snapBtn.addEventListener('click', () => {
+      canvas.getContext('2d').drawImage(video, 0, 0, 128, 128);
+      const dataURL = canvas.toDataURL('image/jpeg');
+      capturedInput.value = dataURL;
+      alert("Photo captured! Now click Predict.");
+    });
+  </script>
+</body>
+</html>
